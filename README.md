@@ -1,25 +1,45 @@
-## AWS Amplify React+Vite Starter Template
+# CSCO vs NVDA regime comparison
 
-This repository provides a starter template for creating applications using React+Vite and AWS Amplify, emphasizing easy setup for authentication, API, and database capabilities.
+React/Vite dashboard hosted on AWS Amplify Gen 2. It compares CSCO (1994–2002) and NVDA (2023–present) against the Dow, Nasdaq, VIX, oil, copper, gold, Treasury yields, and the Bloomberg Commodity Index.
 
-## Overview
+## Local development
 
-This template equips you with a foundational React application integrated with AWS Amplify, streamlined for scalability and performance. It is ideal for developers looking to jumpstart their project with pre-configured AWS services like Cognito, AppSync, and DynamoDB.
+```bash
+npm install
+npm run dev
+```
 
-## Features
+The dashboard first loads `public/market-data.json`, which contains the historical CSCO and NVDA datasets. This allows the site to render immediately without waiting for the backend.
 
-- **Authentication**: Setup with Amazon Cognito for secure user authentication.
-- **API**: Ready-to-use GraphQL endpoint with AWS AppSync.
-- **Database**: Real-time database powered by Amazon DynamoDB.
+## Live refresh
 
-## Deploying to AWS
+The **Fetch Latest Data** button calls the Amplify AppSync `refreshMarketData` query. The associated Lambda function is defined in `amplify/functions/refresh-market-data/handler.ts`.
 
-For detailed instructions on deploying your application, refer to the [deployment section](https://docs.amplify.aws/react/start/quickstart/#deploy-a-fullstack-app-to-aws) of our documentation.
+- Refreshes the NVDA-era dataset from Yahoo Finance, FRED, and Markets Insider.
+- Returns daily observations where the source provides them.
+- Keeps the historical CSCO dataset from the bundled snapshot.
+- Supports optional 15-minute refreshes while the page remains open.
+- Uses an 180-second Lambda timeout and three fetch attempts per source.
 
-## Security
+In local Vite development, the initial chart works with the bundled data. Live refresh requires a deployed Amplify backend and current `amplify_outputs.json`.
 
-See [CONTRIBUTING](CONTRIBUTING.md#security-issue-notifications) for more information.
+## Deploy
 
-## License
+Connect this repository to an Amplify Hosting app. The included `amplify.yml` runs both backend and frontend deployment:
 
-This library is licensed under the MIT-0 License. See the LICENSE file.
+```yaml
+npx ampx pipeline-deploy --branch $AWS_BRANCH --app-id $AWS_APP_ID
+npm run build
+```
+
+Amplify deploys the React app from `dist`, along with the AppSync API and `refreshMarketData` Lambda.
+
+## Checks
+
+```bash
+npm run build
+npm run lint
+npx tsc -p amplify/tsconfig.json --noEmit
+```
+
+The public refresh operation uses the existing API key authorization mode. If the dashboard should not be publicly callable, replace `allow.publicApiKey()` with authenticated authorization and add the Amplify Authenticator to the frontend.
