@@ -28,6 +28,7 @@
   const formatPct = (value) => `${value >= 0 ? "+" : ""}${value.toFixed(value >= 100 ? 0 : 1)}%`;
   const formatValue = (value) => value.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
   const formatDate = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-US", { month: "short", year: "numeric" });
+  const formatPointDate = (iso) => `${iso.slice(2, 4)}/${iso.slice(5, 7)}/${iso.slice(8, 10)}`;
   const formatAxis = (value) => value >= 1000 ? `${Math.round(value / 1000)}k` : `${Math.round(value)}`;
   const period = () => data.periods[activePeriod];
   const visibleIds = () => order.filter(id => selected.has(id));
@@ -248,7 +249,7 @@
     const fraction = (x - geometry.pad.left) / (geometry.width - geometry.pad.left - geometry.pad.right);
     const date = geometry.dates[Math.round(fraction * (geometry.dates.length - 1))];
     const p = period();
-    tooltip.innerHTML = `<div class="tip-date">${formatDate(date).toUpperCase()}</div>` +
+    tooltip.innerHTML = `<div class="tip-date">${formatPointDate(date)}</div>` +
       geometry.ids.map(id => {
         const point = geometry.pointsById[id].filter(item => item.date <= date).at(-1);
         if (!point) return "";

@@ -19,11 +19,14 @@ function App() {
 
   useEffect(() => {
     window.refreshMarketSnapshot = async () => {
-      const result = await client.queries.refreshMarketData();
+      const result = await client.graphql({
+        query: "query RefreshMarketData { refreshMarketData }",
+        authMode: "apiKey",
+      }) as { data: { refreshMarketData: string }; errors?: Array<{ message: string }> };
       if (result.errors?.length || !result.data) {
-        throw new Error(result.errors?.[0]?.message ?? "Amplify refresh failed.");
+        throw new Error(result.errors?.[0]?.message ?? "Amplify backend has not been deployed with the refresh query.");
       }
-      const packed = JSON.parse(result.data) as { encoding?: string; data?: string };
+      const packed = JSON.parse(result.data.refreshMarketData) as { encoding?: string; data?: string };
       if (packed.encoding !== "gzip-base64" || !packed.data) {
         return packed as { generated: string; period: unknown };
       }
